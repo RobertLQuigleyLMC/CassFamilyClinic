@@ -2,7 +2,7 @@ package tech.profquigley.cassfamilyclinic
 
 /** Internal app configuration, not user-editable. */
 internal object AppSettings {
-    private const val defaultServerURL = "https://localhost:5000/"
+    private const val defaultServerURL = "https://localhost:5050/"
 
     /** Base URL of the backend server. */
     val serverURL: String

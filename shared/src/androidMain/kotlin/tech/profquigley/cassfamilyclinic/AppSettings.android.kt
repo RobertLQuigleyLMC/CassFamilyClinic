@@ -7,4 +7,4 @@ object AndroidBuildInfo {
 
 // The Android emulator reaches the host machine's localhost at 10.0.2.2.
 internal actual val platformServerURL: String?
-    get() = if (AndroidBuildInfo.isDebug) "http://10.0.2.2:5000/" else null
+    get() = if (AndroidBuildInfo.isDebug) "http://10.0.2.2:5050/" else null
