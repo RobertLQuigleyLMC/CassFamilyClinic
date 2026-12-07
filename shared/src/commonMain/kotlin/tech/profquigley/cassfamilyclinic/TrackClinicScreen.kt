@@ -100,10 +100,12 @@ fun TrackClinicScreen(onBack: () -> Unit) {
 
 @Composable
 private fun TrailMap(trail: LocationTrail, modifier: Modifier = Modifier) {
-    val positions = trail.points.map { Position(longitude = it.longitude, latitude = it.latitude) }
+    // The trail follows the roads when the server snapped it; the marker stays on the latest actual fix.
+    val positions = trail.line.map { (lat, lng) -> Position(longitude = lng, latitude = lat) }
+    val latest = trail.points.last().let { Position(longitude = it.longitude, latitude = it.latitude) }
     val mapState = rememberMapState(
         baseStyle = BaseStyle.Uri(AppSettings.mapStyleURL),
-        initialCameraPosition = CameraPosition(center = positions.last(), zoom = 14.0),
+        initialCameraPosition = CameraPosition(center = latest, zoom = 14.0),
     ) {
         // A polyline needs at least two points. Source data is immutable, so rebuild the source
         // whenever a refresh brings different positions.
@@ -119,11 +121,11 @@ private fun TrailMap(trail: LocationTrail, modifier: Modifier = Modifier) {
             )
         }
         // Marks where the clinic was most recently reported; declared after the line so it draws on top.
-        key(positions.last()) {
-            val latest = rememberGeoJsonSource(GeoJsonData.Features(Point(positions.last())))
+        key(latest) {
+            val latestSource = rememberGeoJsonSource(GeoJsonData.Features(Point(latest)))
             CircleLayer(
                 id = "clinic-latest",
-                source = latest,
+                source = latestSource,
                 color = const(CassColors.Navy),
                 radius = const(9.dp),
                 strokeColor = const(Color.White),
@@ -135,7 +137,8 @@ private fun TrailMap(trail: LocationTrail, modifier: Modifier = Modifier) {
     LaunchedEffect(mapState) {
         if (positions.size >= 2) {
             val fitted = mapState.cameraForCoordinates(
-                positions,
+                // Position is itself a List<Double>, so wrap it to append the point rather than its numbers.
+                positions + listOf(latest),
                 CameraFit(fitPadding = DpPadding(48.dp, 48.dp, 48.dp, 48.dp)),
             )
             // Don't zoom in absurdly far when the clinic has barely moved.
